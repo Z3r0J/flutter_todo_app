@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_todo_app/controller/task_controller.dart';
 import 'package:flutter_todo_app/views/create_task.dart';
-import 'package:flutter_todo_app/views/edit_task.dart';
 import 'package:flutter_todo_app/views/settings_view.dart';
+import 'package:flutter_todo_app/views/task_detail.dart';
 import 'package:provider/provider.dart';
 
 class TaskView extends StatefulWidget {
@@ -172,7 +172,7 @@ class _TaskViewState extends State<TaskView> {
                                       ),
                                     );
                                     if (confirmDelete == true) {
-                                      await taskController.deleteTask(task.id);
+                                      await taskController.deleteTask(task.id!);
                                     }
                                   },
                                 ),
@@ -180,10 +180,8 @@ class _TaskViewState extends State<TaskView> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => EditTaskScreen(
-                                        task: task,
-                                        taskController: taskController,
-                                      ),
+                                      builder: (context) =>
+                                          TaskDetailView(taskId: task.id!),
                                     ),
                                   );
                                 },

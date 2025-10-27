@@ -23,8 +23,10 @@ class TaskController extends ChangeNotifier {
     try {
       _tasks = await _taskRepository.getTasks(search: _searchQuery);
     } catch (e) {
-      print('Error loading tasks: $e');
-      _tasks = []; // Return empty list on error
+      if (kDebugMode) {
+        print('Error loading tasks: $e');
+      }
+      _tasks = [];
     }
 
     _isLoading = false;
@@ -35,7 +37,9 @@ class TaskController extends ChangeNotifier {
     try {
       return await _taskRepository.getById(id);
     } catch (e) {
-      print('Error getting task by id: $e');
+      if (kDebugMode) {
+        print('Error getting task by id: $e');
+      }
       return null;
     }
   }
@@ -45,7 +49,9 @@ class TaskController extends ChangeNotifier {
       await _taskRepository.add(task);
       await loadTasks(search: _searchQuery);
     } catch (e) {
-      print('Error adding task: $e');
+      if (kDebugMode) {
+        print('Error adding task: $e');
+      }
     }
   }
 
@@ -54,7 +60,9 @@ class TaskController extends ChangeNotifier {
       await _taskRepository.edit(task);
       await loadTasks(search: _searchQuery);
     } catch (e) {
-      print('Error updating task: $e');
+      if (kDebugMode) {
+        print('Error updating task: $e');
+      }
     }
   }
 
@@ -63,7 +71,9 @@ class TaskController extends ChangeNotifier {
       await _taskRepository.delete(id);
       await loadTasks(search: _searchQuery);
     } catch (e) {
-      print('Error deleting task: $e');
+      if (kDebugMode) {
+        print('Error deleting task: $e');
+      }
     }
   }
 
@@ -73,8 +83,9 @@ class TaskController extends ChangeNotifier {
       await _taskRepository.edit(task);
       await loadTasks(search: _searchQuery);
     } catch (e) {
-      print('Error toggling task completion: $e');
-      // Revert the change if it failed
+      if (kDebugMode) {
+        print('Error toggling task completion: $e');
+      }
       task.completed = !task.completed;
     }
   }

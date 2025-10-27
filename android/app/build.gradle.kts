@@ -1,22 +1,23 @@
 plugins {
     id("com.android.application")
-    id("kotlin-android")
+    id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
 android {
     namespace = "com.example.flutter_todo_app"
+    // Force API 36 to satisfy plugin requirements
     compileSdk = 34
-    ndkVersion = "27.0.12077973"
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
+        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     defaultConfig {
@@ -26,8 +27,8 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
     }
 
     buildTypes {
@@ -41,4 +42,16 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// Temporary diagnostics
+tasks.register("printBootClasspath") {
+    doLast {
+        try {
+            val bc = androidComponents.sdkComponents.bootClasspath.get()
+            println("bootClasspath: $bc")
+        } catch (e: Exception) {
+            println("[error bootClasspath: ${e.javaClass.simpleName}: ${e.message}]")
+        }
+    }
 }

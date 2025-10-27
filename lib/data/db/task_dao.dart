@@ -3,15 +3,20 @@ import 'package:flutter_todo_app/data/model/task.dart';
 import 'package:sqflite/sqlite_api.dart';
 
 class TaskDao {
-  // This is a placeholder for the actual implementation of TaskDao.
-
-  Database get _db => AppDatabase().db;
-
-  Future<int> insertTask(Task task) async {
-    return await _db.insert('tasks', task.toMap());
+  Database get _db {
+    if (!AppDatabase().isInitialized) {
+      throw StateError('Database not initialized. Cannot perform operations.');
+    }
+    return AppDatabase().db;
   }
 
-  Future<List<Task>> findAll({ String? search}) async {
+  Future<int> insertTask(Task task) async {
+    final id = await _db.insert('tasks', task.toMap());
+    task.id = id;
+    return id;
+  }
+
+  Future<List<Task>> findAll({String? search}) async {
     String whereClause = '';
     List<dynamic> whereArgs = [];
 
@@ -46,6 +51,9 @@ class TaskDao {
   }
 
   Future<int> updateTask(Task task) async {
+    if (task.id == null) {
+      throw ArgumentError('Task id cannot be null for update operation');
+    }
     return await _db.update(
       'tasks',
       task.toMap(),

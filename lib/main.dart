@@ -15,39 +15,23 @@ import 'dart:io';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize database factory for all platforms
   if (kIsWeb) {
-    // For web platforms
-    if (kDebugMode) {
-      print('MAIN: Setting databaseFactory to databaseFactoryFfiWeb for web');
-    }
     databaseFactory = databaseFactoryFfiWeb;
   } else if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-    // For desktop platforms
-    if (kDebugMode) {
-      print('MAIN: Setting databaseFactory to databaseFactoryFfi for desktop');
-    }
     databaseFactory = databaseFactoryFfi;
-  }
-  // For mobile platforms, the default sqflite factory is used
-
-  if (kDebugMode) {
-    print('MAIN: About to initialize database...');
   }
 
   try {
     await AppDatabase().init();
   } catch (e) {
-    print('Database initialization failed: $e');
-    // Continue running the app even if database fails to initialize
-    // The TaskController will handle database errors gracefully
+    if (kDebugMode) {
+      print('Database initialization failed: $e');
+    }
   }
 
-  // Initialize repositories and services
   final repo = TaskRepository(TaskDao());
   final preferencesService = PreferencesService();
 
-  // Initialize settings controller and load settings
   final settingsController = SettingsController(preferencesService);
   await settingsController.loadSettings();
 

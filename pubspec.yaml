@@ -5,17 +5,33 @@ version: 0.1.0
 
 environment:
   sdk: ^3.9.2
-
 dependencies:
   flutter:
     sdk: flutter
+
+  # DB / util
   sqflite: 2.3.3+2
+
+  # Mantén estas en 34 pero SIN v1 embedding
+  path_provider: 2.1.2 # wrapper
+  shared_preferences: 2.2.3 # wrapper
+
+  provider: ^6.1.2
+  path: any
   sqflite_common_ffi: ^2.3.3+1
   sqflite_common_ffi_web: ^0.4.2+1
-  path: any
-  path_provider: ^2.1.4
-  provider: ^6.1.2
-  shared_preferences: ^2.2.3
+
+dependency_overrides:
+  # Android implementations fijadas:
+  # - path_provider_android 2.2.5+ ya ELIMINA v1 embedding (>=2.2.5)
+  # - 2.2.16 sigue apuntando a compileSdk 34 via flutter.compileSdkVersion
+  path_provider_android: 2.2.6
+
+  # shared_preferences_android 2.2.3 elimina v1 embedding y usa compileSdk 34 (2.2.2)
+  shared_preferences_android: 2.2.3
+
+  # sqflite_android 2.4.2+2 REQUIERE SDK 36; usa 2.4.1 para quedarte en 34
+  sqflite_android: 2.4.1
 
 dev_dependencies:
   flutter_test:

@@ -12,59 +12,37 @@ class AppDatabase {
   factory AppDatabase() => _instance;
 
   static const _dbName = 'app.db';
-  static const _dbVersion = 2; // bump when you add migrations
+  static const _dbVersion = 2;
 
   Database? _db;
-  Database get db => _db!;
+
+  Database get db {
+    if (_db == null) {
+      throw StateError('Database not initialized. Call init() first.');
+    }
+    return _db!;
+  }
+
+  bool get isInitialized => _db != null;
 
   Future<void> init() async {
     if (_db != null) return;
 
     try {
-      if (kDebugMode) {
-        print('Initializing database...');
-        print('kIsWeb: $kIsWeb');
-        if (!kIsWeb) {
-          print('Platform.isWindows: ${Platform.isWindows}');
-          print('Platform.isLinux: ${Platform.isLinux}');
-          print('Platform.isMacOS: ${Platform.isMacOS}');
-        }
-      }
-
-      // Initialize database factory for all platforms FIRST
       if (kIsWeb) {
-        if (kDebugMode) {
-          print('Setting databaseFactory to databaseFactoryFfiWeb for web');
-        }
         databaseFactory = databaseFactoryFfiWeb;
       } else if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-        if (kDebugMode) {
-          print('Setting databaseFactory to databaseFactoryFfi for desktop');
-        }
         databaseFactory = databaseFactoryFfi;
       }
 
-      // Now set the path
       String path;
       if (kIsWeb) {
-        // For web, use a simple path
         path = _dbName;
-        if (kDebugMode) {
-          print('Using web path: $path');
-        }
       } else if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-        // For desktop platforms, use a local path
         path = p.join(await getDatabasesPath(), _dbName);
-        if (kDebugMode) {
-          print('Using desktop path: $path');
-        }
       } else {
-        // For mobile platforms
         final dir = await getApplicationDocumentsDirectory();
         path = p.join(dir.path, _dbName);
-        if (kDebugMode) {
-          print('Using mobile path: $path');
-        }
       }
 
       _db = await openDatabase(
@@ -72,7 +50,6 @@ class AppDatabase {
         version: _dbVersion,
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys = ON;');
-          await db.execute('PRAGMA journal_mode = WAL;'); // better concurrency
         },
         onCreate: (db, version) async {
           await db.execute('''
@@ -88,7 +65,6 @@ class AppDatabase {
           );
         },
         onUpgrade: (db, oldV, newV) async {
-          // Example migration from v1 -> v2:
           if (oldV < 2) {
             await db.execute(
               'CREATE INDEX IF NOT EXISTS idx_tasks_title ON tasks(title);',
@@ -97,9 +73,6 @@ class AppDatabase {
         },
       );
     } catch (e) {
-      if (kDebugMode) {
-        print('Database initialization error: $e');
-      }
       rethrow;
     }
   }
